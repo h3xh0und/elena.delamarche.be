@@ -124,9 +124,10 @@ function exerciseInfo(string $key): ?array {
     return null;
 }
 
-/* "Rekenavontuur" as rainbow letters (each letter its own colour, see .regenboog) */
-function rainbow(string $text): string {
-    $out = '';
-    foreach (mb_str_split($text) as $ch) $out .= '<span>' . htmlspecialchars($ch) . '</span>';
-    return '<span class="regenboog" aria-label="' . htmlspecialchars($text) . '">' . $out . '</span>';
+/* Name of the site, used in titles and the logo */
+const SITE_NAME = 'Oefenpagina';
+
+/* The logo: "Oefen" in ink, "pagina" in the accent colour */
+function logo(): string {
+    return '<span class="logo" aria-label="' . SITE_NAME . '">Oefen<span class="logo-accent">pagina</span></span>';
 }

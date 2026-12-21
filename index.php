@@ -76,7 +76,7 @@ $nameHtml = htmlspecialchars($name);
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF4E6">
-<title>Rekenavontuur – 2de leerjaar</title>
+<title>Oefenpagina – 2de leerjaar</title>
 <link rel="stylesheet" href="<?= asset('assets/css/fonts.css') ?>">
 <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
 </head>
@@ -85,7 +85,7 @@ $nameHtml = htmlspecialchars($name);
 <div class="auth-kaart">
     <div class="auth-oki" data-oki="<?= $step === 2 ? 'juich' : 'blij' ?>"></div>
     <div class="logo">
-        <h1><?= rainbow('Rekenavontuur') ?></h1>
+        <h1><?= logo() ?></h1>
         <p class="logo-sub">⭐ 2de leerjaar</p>
     </div>
 

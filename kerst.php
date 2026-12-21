@@ -89,7 +89,7 @@ function treeSvg(array $days, array $scores, bool $star, int $justLit): string {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1E2A5A">
-<title>Kerstchallenge – Rekenavontuur</title>
+<title>Kerstchallenge – Oefenpagina</title>
 <link rel="stylesheet" href="<?= asset('assets/css/fonts.css') ?>">
 <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
 <link rel="stylesheet" href="<?= asset('assets/css/kerst.css') ?>">
@@ -100,7 +100,7 @@ function treeSvg(array $days, array $scores, bool $star, int $justLit): string {
 
 <header class="site-header">
     <div class="header-inhoud">
-        <div class="header-logo"><div class="mini-oki" data-oki="blij"></div><?= rainbow('Rekenavontuur') ?></div>
+        <div class="header-logo"><div class="mini-oki" data-oki="blij"></div><?= logo() ?></div>
         <div class="header-knoppen">
             <button type="button" id="geluid-knop" class="icoon-knop" aria-label="Geluid aan of uit">🔇</button>
             <a href="dashboard.php" class="btn btn-klein btn-grijs">🏠 Terug</a>

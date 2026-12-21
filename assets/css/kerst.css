@@ -266,7 +266,7 @@ a.deurtje:focus-visible { outline: 4px solid var(--goud); outline-offset: 3px; }
 .feest-titel { font-family: var(--font-titel); font-weight: 600; font-size: 1.8rem; color: var(--kerst-dark); }
 
 /* ── Dashboard: kaart naar de challenge (in plaats van "Oki kiest") ── */
-.actie-kaart.kerst { background: linear-gradient(135deg, #FFB3BD, #9FE3C0); --kaart-rand: #E77F8C; }
+.actie-kaart.kerst { background: linear-gradient(135deg, #E8344E, #1FA463); --kaart-rand: #A8203A; }
 
 /* ── Kleine schermen ──────────────────────────────────── */
 @media (max-width: 760px) {

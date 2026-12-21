@@ -1,6 +1,6 @@
 # elena.delamarche.be
 
-Rekenavontuur: oefenwebsite voor kinderen uit het 2de leerjaar (7–8 jaar, Vlaams onderwijs). **Enkel rekenoefeningen** — taaloefeningen zijn bewust verwijderd en komen niet terug.
+Oefenpagina: oefenwebsite voor kinderen uit het 2de leerjaar (7–8 jaar, Vlaams onderwijs). **Enkel rekenoefeningen** — taaloefeningen zijn bewust verwijderd en komen niet terug.
 
 ## Stack
 
@@ -66,7 +66,7 @@ Nieuwe oefening toevoegen: entry in `$CATEGORIES` **met `'since' => 'JJJJ-MM-DD'
 - Mascotte **Oki de uil** (`assets/js/mascot.js`, inline SVG, geen externe bestanden). Elk element met `data-oki="blij|juich|denk|troost"` krijgt Oki; `Oki.set(el, mood)` wisselt de stemming, `Oki.phrase('goed'|'fout')` geeft een aanmoediging die de inzet prijst, niet het talent.
 - Kleur heeft betekenis: elke wereld een eigen kleur (`kleur-blauw`, `-roze`, `-turkoois`, `-geel`, `-groen`, `-paars` zetten `--accent*`). Groen = juist, oranje = fout (nooit rood). Tekst altijd donker (`--tekst`) op licht.
 - **Stijl "zacht en warm"** (gekozen uit drie stijlproeven; de stripstijl met zwarte contouren vond men te retro): pastel perzik/roze achtergrond, witte kaarten met zachte schaduw (`--zacht`), warme pruimkleurige tekst (`--tekst`). Elke wereldkleur heeft vier tinten: `--accent` (midden), `--accent-licht` (vlak), `--accent-rand` (onderrand van tegels en gekozen knoppen) en `--accent-dark` (tekst). Knoppen en toetsen hebben een warme onderrand (`--toets-rand`) die inzakt bij tikken. Geen zwarte contouren.
-- Lettertypes (beide lokaal, geen Google-aanvragen): **Fredoka** (`--font-titel`) voor titels, knoppen, getallen en het numpad; **Nunito** (`--font`) voor gewone tekst. Het logo is `rainbow('Rekenavontuur')` (`config.php`), in zachte regenboogkleuren.
+- Lettertypes (beide lokaal, geen Google-aanvragen): **Fredoka** (`--font-titel`) voor titels, knoppen, getallen en het numpad; **Nunito** (`--font`) voor gewone tekst. Het logo is `logo()` (`config.php`): "Oefen" in inkt, "pagina" in blauw. Kleuren zijn vol en verzadigd (tokens in `:root`), achtergrond crème met stippenraster; tegels in de volle wereldkleur met witte tekst. Dashboard vanaf 1100px: zijbalk + werelden, vanaf 1500px werelden twee aan twee; oefenpagina vanaf 1200px breder met grotere som en numpad.
 - Basisgrootte 18px. Na elke stijlwijziging nagaan dat elke oefening zonder scrollen past op 390×844, 375×667, liggend 844×390 en tablet (staand en liggend); de compacte regels staan onderaan `style.css`.
 - Pincode ("geheime code" in de UI) is **precies 4 cijfers** en blijft dat: langer is te moeilijk voor jonge kinderen, en bestaande kinderen hebben een pincode van 4 cijfers. Brute force wordt opgevangen door de rate limit (`registerFailedAttempt`), niet door een langere pincode. Voorstellen van security-scanners om dit te verlengen niet overnemen.
 - Beveiliging intact houden: CSRF-check op elke POST, `esc()` / `htmlspecialchars()` bij output, CSP staat geen externe bronnen toe.
