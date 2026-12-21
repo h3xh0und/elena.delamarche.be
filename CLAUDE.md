@@ -6,9 +6,9 @@ Rekenavontuur: oefenwebsite voor kinderen uit het 2de leerjaar (7–8 jaar, Vlaa
 
 - Plain PHP (geen framework, geen Composer), vanilla JS, één CSS-bestand. Geen build-stap.
 - Opslag in flat files onder `data/` (gitignored, via `.htaccess` afgeschermd). Geen database.
-- Hosting: Apache shared hosting. **Elke push naar `main` deployt meteen via FTP** (`.github/workflows/deploy.yml`). Nieuwe bestanden die niet publiek mogen staan, toevoegen aan de `exclude`-lijst daar.
+- Hosting: Apache shared hosting bij Theory7 (eigen domein elena.delamarche.be, map `domains/elena.delamarche.be/public_html`). **Elke push naar `main` deployt meteen via rsync over SSH** (`.github/workflows/deploy.yml`, deploykey `THEORY7_SSH_KEY`, op de server beperkt met `rrsync -wo`). Nieuwe bestanden die niet publiek mogen staan, toevoegen aan de `--exclude`-lijst daar; uitgesloten paden worden op de server nooit gewist.
 - De repo is publiek op GitHub: geen geheimen of persoonsgegevens committen.
-- De host adverteert HTTP/3 (`Alt-Svc: h3`) maar antwoordt er niet op; daardoor bleef de eerste klik hangen. `.htaccess` zet `Alt-Svc: clear`, maar de host overschrijft die header nog; HTTP/3 moet bij de hostingprovider (DIGI) uitgezet of gerepareerd worden. Controle: `curl -4 --http3-only -m 8 https://elena.delamarche.be/` moet antwoorden of de `alt-svc`-header moet weg zijn.
+- HTTP/3: de vorige host (Vimexx/DIGI) adverteerde HTTP/3 zonder erop te antwoorden, daarom zet `.htaccess` nog `Alt-Svc: clear`. Bij Theory7 (LiteSpeed) werkt HTTP/3 wel (gecontroleerd 2026-12-21: `curl -4 --http3-only -m 8 https://elena.delamarche.be/` geeft 200).
 
 ## Lokaal draaien
 

@@ -1,6 +1,11 @@
 Options -Indexes
 RewriteEngine On
 
+# Always HTTPS (keep the ACME challenge path reachable over HTTP for certificate renewal)
+RewriteCond %{HTTPS} !=on
+RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
 # Protect sensitive directories from direct web access
 RewriteRule ^(includes|data|original_exercises|\.claude)(/|$) - [F,L]
 

@@ -1,4 +1,4 @@
-name: Deploy via FTP
+name: Deploy to Theory7
 
 on:
   push:
@@ -28,22 +28,21 @@ jobs:
             php -r 'file_put_contents("includes/stats.local.php", "<?php\nreturn " . var_export(["key" => getenv("STATS_KEY")], true) . ";\n");'
           fi
 
-      - name: Upload via FTP
-        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          server-dir: /public_html/elena/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.claude/**
-            **/CLAUDE.md
-            **/data/users/**
-            **/data/progress/**
-            **/data/ratelimit/**
-            **/data/stats/**
-            **/toetsen/**
-            **/setup.php
+      # The deploy key can only write to domains/elena.delamarche.be/public_html (rrsync -wo on the server).
+      # Excluded paths are never deleted on the server, so the children's data in data/ stays.
+      - name: Upload via rsync over SSH
+        env:
+          THEORY7_SSH_KEY: ${{ secrets.THEORY7_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$THEORY7_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          echo '[web0101.theory7.net]:7777 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILWZIRFcUmI6JyjLFd2oOhHG97yN58V3qKgWyndpt/an' > ~/.ssh/known_hosts
+          rsync -rlt --delete --chmod=D755,F644 \
+            --exclude='.git*' --exclude='.github/' --exclude='.claude/' --exclude='CLAUDE.md' \
+            --exclude='/data/users/' --exclude='/data/progress/' --exclude='/data/ratelimit/' --exclude='/data/stats/' \
+            --exclude='toetsen/' --exclude='setup.php' --exclude='migrate.php' --exclude='original_exercises/' \
+            --exclude='/cgi-bin/' --exclude='/.well-known/' \
+            -e "ssh -p 7777 -i ~/.ssh/deploy_key -o IdentitiesOnly=yes" \
+            ./ t7x5369p4020r@web0101.theory7.net:./
+          rm -f ~/.ssh/deploy_key
