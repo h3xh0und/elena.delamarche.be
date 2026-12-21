@@ -514,11 +514,14 @@ function rWordProblems(int $max = 20): array {
 
 /* Optellen en aftrekken met tientallen, zonder brug over het tiental:
    20 + 30, 90 − 40, 34 + 20, 72 − 40, 50 + 25, 85 − 45 */
-function rNoBridge(int $max = 100): array {
+/* $op: '' = plus en min door elkaar, '+' = alleen optellen, '-' = alleen aftrekken */
+function rNoBridge(int $max = 100, string $op = ''): array {
     $max = max(20, $max);
     $tens = fn(int $lo, int $hi) => rand(intdiv($lo + 9, 10), intdiv($hi, 10)) * 10;
     for ($try = 0; $try < 200; $try++) {
         $kind = rand(0, $max <= 20 ? 7 : 5);   // tot 20: ook 12 + 5 en 17 − 4
+        if ($op === '+' && $kind % 2 === 1) $kind--;   // even soorten zijn optellingen
+        if ($op === '-' && $kind % 2 === 0) $kind++;
         $plus = $kind % 2 === 0;
         switch ($kind) {
             case 0: $a = $tens(10, $max - 10); $b = $tens(10, $max - $a); break;   // T + T

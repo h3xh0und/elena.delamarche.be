@@ -39,6 +39,30 @@ try {
     $jumpStep   = readJumpStep($user);
     $tablesMax  = readTablesMax($user);
 
+    if ($cat === 'xmas') {
+        require_once __DIR__ . '/../includes/christmas.php';
+        $day = (int)($_GET['dag'] ?? 0);
+        if (!xmasDayOpen($day)) {
+            http_response_code(403);
+            echo json_encode(['fout' => 'Deze dag is nog niet open 🎁']);
+            exit;
+        }
+        // The server counts the round, so 9/10 can't be faked from the browser.
+        $round = $_SESSION['xmas_round'] ?? null;
+        if (!empty($_GET['nieuw']) || !$round || $round['day'] !== $day || $round['asked'] >= XMAS_ROUND) {
+            $_SESSION['xmas_round'] = ['day' => $day, 'asked' => 0, 'correct' => 0];
+        }
+        [$exercise, $realCat] = generateXmasExercise($day, $user);
+        $exercise['xmas_cat'] = $realCat;
+        $_SESSION['exercise']          = $exercise;
+        $_SESSION['exercise_cat']      = 'xmas';
+        $_SESSION['exercise_answered'] = false;
+        $client = $exercise;
+        unset($client['antwoord'], $client['xmas_cat']);
+        echo json_encode($client);
+        exit;
+    }
+
     if ($cat === 'speedtest') {
         $exercise = rSpeedTest($maxNumber, $tablesMax, (int)($_GET['stap'] ?? 0));
     } elseif (in_array($cat, $arithmeticTypes)) {

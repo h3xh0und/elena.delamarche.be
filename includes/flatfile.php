@@ -120,6 +120,27 @@ function saveSpeedtestHighscore(string $name, int $score): bool {
     return false;
 }
 
+/* Kerstchallenge: per dag de beste score van een reeks, bv. [1 => 10, 2 => 9]. In het gebruikersbestand. */
+function readXmas(string $name, int $year): array {
+    $data = _readJson(_userPath($name));
+    $days = $data['xmas_' . $year] ?? [];
+    $out  = [];
+    foreach ($days as $nr => $score) $out[(int)$nr] = (int)$score;
+    return $out;
+}
+
+/* Bewaart de score als die beter is dan de vorige. Geeft true als dat zo was. */
+function saveXmasScore(string $name, int $year, int $day, int $score): bool {
+    $data = _readJson(_userPath($name));
+    if (!$data) return false;
+    $key  = 'xmas_' . $year;
+    $days = $data[$key] ?? [];
+    if ($score <= (int)($days[(string)$day] ?? -1)) return false;
+    $days[(string)$day] = $score;
+    $data[$key] = $days;
+    return _writeJson(_userPath($name), $data);
+}
+
 function readJumpStep(string $name): int {
     $data = _readJson(_userPath($name));
     return (int)($data['jump_step'] ?? $data['sprongen_stap'] ?? 2);

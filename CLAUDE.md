@@ -32,6 +32,14 @@ Oefening-types (`type`): `invul` (numpad), `keuze`, `ordenen`, `klok`, `rekensla
 
 Nieuwe oefening toevoegen: entry in `$CATEGORIES` **met `'since' => 'JJJJ-MM-DD'`** én in een wereld van `$WORLDS`, generator + `match`-tak in `arithmetic.php`, en alleen als er een nieuwe weergave nodig is ook een `setup…()` in `app.js` plus CSS. Door `since` staat de nieuwste reeks (alles tot 30 dagen voor de recentste `since`, zie `newExercises()`) bovenaan het dashboard onder "✨ Nieuw!", direct na de Sneltest; die oefeningen verschijnen dan niet ook nog in hun wereld.
 
+## Kerstchallenge (kerstvakantie 2026–2027)
+
+- `kerst.php`: kerstboom (SVG, één slinger lampjes per dag, dag 1 onderaan) naast een adventskalender met 16 deurtjes, plus een grote startknop voor vandaag of de oudste dag die nog niet brandt. Op het dashboard vervangt de kaart "Kerstchallenge" tijdelijk "Oki kiest!" (`xmasShowOnDashboard()`: een week vóór de start tot `XMAS_SHOW_UNTIL`).
+- `includes/christmas.php`: de dagen (`xmasDays()`, vanaf `XMAS_START` = 19/12, laatste dag 3/1 "Alles door elkaar" = alle vorige pools samen). Per dag een `pool` van `[oefening-key, opties]`; opties `max` (tot welk getal) en `op` (`+`/`-` bij `no_bridge`). Een dag is open vanaf zijn datum (Europe/Brussels), eerdere dagen blijven open om in te halen.
+- Oefenen via `exercise.php?cat=xmas&dag=N`. **De server telt de reeks van 10** (`$_SESSION['xmas_round']`, eerste vraag met `nieuw=1`, elk antwoord telt maar één keer). Na het 10de antwoord geeft `api/answer.php` een veld `kerst` terug; bij 9/10 of meer worden de lampjes van die dag aan gezet. De beste score per dag staat in het gebruikersbestand onder `xmas_2026` (`readXmas()` / `saveXmasScore()`). De gewone voortgang (sterren) telt mee onder de echte oefening-key.
+- Na een geslaagde reeks gaat het kind naar `kerst.php?licht=N`: die rij gaat lampje per lampje aan. Bij de finale (dag 16) gaat de ster branden, vliegt de kerstman voorbij (`assets/js/kerst.js`) en verschijnt een feestkaart; tikken op een brandende ster laat hem opnieuw vliegen. Geluid (`jingle`, `hohoho` in `sound.js`, kerstman via `speechSynthesis`) alleen als het geluid aan staat.
+- Lokaal testen met een andere datum: `podman run -e XMAS_TODAY=2027-01-03 ... php -d variables_order=EGPCS -S ...`.
+
 ## Conventies
 
 - UI-teksten, CSS-klassen, element-id's en JSON-velden zijn **Nederlands** (`vraag`, `antwoord`, `opties`, `verborgen`). PHP/JS-identifiers en oefening-keys zijn Engels (`splitting`, `rSplitting`).

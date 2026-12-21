@@ -1,6 +1,7 @@
 <?php
 require_once 'includes/auth.php';
 require_once 'includes/flatfile.php';
+require_once 'includes/christmas.php';
 
 requireLogin();
 
@@ -66,6 +67,7 @@ $greeting = $greetings[array_rand($greetings)];
 <title>Rekenavontuur</title>
 <link rel="stylesheet" href="<?= asset('assets/css/fonts.css') ?>">
 <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
+<?php if (xmasShowOnDashboard()): ?><link rel="stylesheet" href="<?= asset('assets/css/kerst.css') ?>"><?php endif; ?>
 </head>
 <body class="site-page">
 
@@ -102,7 +104,21 @@ $greeting = $greetings[array_rand($greetings)];
             <span class="actie-sub"><?= $speedtestHighscore > 0 ? 'Kan je je record breken?' : 'Hoeveel sommen in 2 minuten?' ?></span>
         </span>
     </a>
-    <?php if ($suggestion): ?>
+    <?php if (xmasShowOnDashboard()):
+        $xmasScores = readXmas($user, XMAS_YEAR);
+        $xmasLit    = count(array_filter($xmasScores, fn($s) => $s >= XMAS_PASS));
+        $xmasTotal  = xmasDayCount();
+    ?>
+    <a href="kerst.php" class="actie-kaart kerst">
+        <span class="actie-icoon">🎄</span>
+        <span>
+            <span class="actie-titel">Kerstchallenge</span><br>
+            <span class="actie-sub"><?= xmasToday() < XMAS_START
+                ? 'Begint op ' . xmasShortDate(XMAS_START) . '!'
+                : '💡 ' . $xmasLit . ' van ' . $xmasTotal . ' lampjes aan' ?></span>
+        </span>
+    </a>
+    <?php elseif ($suggestion): ?>
     <a href="exercise.php?cat=<?= $suggestion ?>" class="actie-kaart verras">
         <span class="actie-icoon">🎲</span>
         <span>
