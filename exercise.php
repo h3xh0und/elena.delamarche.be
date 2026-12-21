@@ -7,7 +7,16 @@ requireLogin();
 global $CATEGORIES;
 $cat = preg_replace('/[^a-z0-9_]/', '', $_GET['cat'] ?? '');
 
-$found    = $cat ? exerciseInfo($cat) : null;
+$xmasDay = 0;
+if ($cat === 'xmas') {
+    require_once 'includes/christmas.php';
+    $xmasDay = (int)($_GET['dag'] ?? 0);
+    if (!xmasDayOpen($xmasDay)) { header('Location: kerst.php'); exit; }
+    $day   = xmasDay($xmasDay);
+    $found = ['name' => 'Dag ' . $xmasDay . ': ' . $day['titel'], 'emoji' => '🎄', 'color' => 'kerst'];
+} else {
+    $found = $cat ? exerciseInfo($cat) : null;
+}
 $catColor = $found['color'] ?? 'blauw';
 
 if (!$cat || !$found) {
@@ -28,12 +37,17 @@ $csrf     = csrfToken();
 <title><?= $catName ?> – Rekenavontuur</title>
 <link rel="stylesheet" href="<?= asset('assets/css/fonts.css') ?>">
 <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
+<?php if ($xmasDay): ?><link rel="stylesheet" href="<?= asset('assets/css/kerst.css') ?>"><?php endif; ?>
 <meta name="csrf-token" content="<?= $csrf ?>">
 </head>
 <body class="oefening-pagina kleur-<?= $catColor ?>">
 
 <header class="oef-header">
+    <?php if ($xmasDay): ?>
+    <a href="kerst.php" class="terug-knop" aria-label="Terug naar de kerstboom">🎄</a>
+    <?php else: ?>
     <a href="dashboard.php" class="terug-knop" aria-label="Terug naar alle oefeningen">🏠</a>
+    <?php endif; ?>
     <div id="ronde-balk" class="ronde-balk" role="img" aria-label="Voortgang van deze ronde"></div>
     <div id="score-teller" class="score-teller" aria-label="Aantal juist">⭐ <span id="score-correct">0</span></div>
     <button type="button" id="klad-knop" class="geluid-knop verborgen" aria-label="Blokjes om mee te rekenen" aria-pressed="false">🧱</button>
@@ -117,7 +131,11 @@ $csrf     = csrfToken();
         <div id="ronde-tip" class="ronde-tip"></div>
         <div class="ronde-knoppen">
             <button type="button" id="ronde-opnieuw" class="btn btn-groen btn-groot">🔁 Nog een keer</button>
+            <?php if ($xmasDay): ?>
+            <a href="kerst.php" id="ronde-boom" class="btn btn-primair btn-groot">🎄 Naar de kerstboom</a>
+            <?php else: ?>
             <a href="dashboard.php" class="btn btn-primair btn-groot">🏠 Iets anders</a>
+            <?php endif; ?>
         </div>
     </div>
 
@@ -134,6 +152,7 @@ $csrf     = csrfToken();
 <script>
     const CATEGORIE = <?= json_encode($cat) ?>;
     const CSRF      = <?= json_encode($csrf) ?>;
+    const KERSTDAG  = <?= json_encode($xmasDay) ?>;
 </script>
 <script src="<?= asset('assets/js/sound.js') ?>"></script>
 <script src="<?= asset('assets/js/mascot.js') ?>"></script>

@@ -65,6 +65,47 @@ const Sound = (() => {
     }
   }
 
+  // A small bell: a sine with a few inharmonic partials and a long decay
+  function bell(freq, at, length = .6) {
+    [[1, .22], [2.0, .08], [3.01, .05], [4.2, .02]].forEach(([mult, level]) => {
+      const osc  = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t    = ctx.currentTime + at;
+      osc.type = 'sine';
+      osc.frequency.value = freq * mult;
+      gain.gain.setValueAtTime(.0001, t);
+      gain.gain.exponentialRampToValueAtTime(level, t + .01);
+      gain.gain.exponentialRampToValueAtTime(.0001, t + length);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + length + .05);
+    });
+  }
+
+  // "Jingle bells, jingle bells, jingle all the way" on bells
+  function jingle(start = 0) {
+    const E = 659, G = 784, C = 523, D = 587;
+    const notes = [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4]];
+    let at = start;
+    notes.forEach(([f, beats]) => { bell(f, at, Math.min(1.2, .25 + beats * .2)); at += beats * .2; });
+    return at;
+  }
+
+  // Santa's voice through the browser's speech synthesis, if there is one
+  function hohoho(delay) {
+    if (!('speechSynthesis' in window)) return;
+    setTimeout(() => {
+      try {
+        const u = new SpeechSynthesisUtterance('Ho ho ho! Vrolijk kerstfeest!');
+        u.lang  = 'nl-BE';
+        u.pitch = .4;
+        u.rate  = .8;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }, delay * 1000);
+  }
+
   function play(kind) {
     if (!on) return;
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -78,6 +119,8 @@ const Sound = (() => {
         [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, 'triangle'));
         applause(.45);
       }
+      if (kind === 'jingle') jingle();
+      if (kind === 'hohoho') { hohoho(0); jingle(1.6); }
     } catch (e) {}
   }
 

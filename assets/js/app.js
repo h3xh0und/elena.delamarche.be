@@ -13,7 +13,11 @@ const state = {
   round:          [],     // true/false per answered exercise in this round
   locked:         false,  // input blocked while checking / showing feedback
   waiting:        false,  // feedback shown, waiting for "Verder"
+  xmas:           null,   // Christmas challenge: the server's verdict after the 10th answer
 };
+
+// Christmas challenge day (0 = normal exercise). The server counts the round of 10.
+const XMAS_DAY = typeof KERSTDAG === 'number' ? KERSTDAG : 0;
 
 /* ── DOM refs ──────────────────────────────────────────── */
 const el = {
@@ -101,6 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ── Round (10 exercises) ──────────────────────────────── */
 function startRound() {
   state.round = [];
+  state.xmas  = null;
   el.scoreCorrect.textContent = 0;
   el.roundDone.classList.add('verborgen');
   renderRoundBar();
@@ -119,6 +124,7 @@ function renderRoundBar() {
 }
 
 function showRoundEnd() {
+  if (XMAS_DAY) { showXmasRoundEnd(); return; }
   const correct = state.round.filter(Boolean).length;
   const stars   = correct >= 9 ? 3 : correct >= 6 ? 2 : 1;
 
@@ -138,12 +144,49 @@ function showRoundEnd() {
   confetti(24);
 }
 
+// Christmas challenge: 9 of 10 lights up the day's row on the tree; otherwise try again.
+function showXmasRoundEnd() {
+  const result  = state.xmas || {};
+  const correct = result.juist ?? state.round.filter(Boolean).length;
+  const passed  = !!result.gelukt;
+  const stars   = correct >= 9 ? 3 : correct >= 6 ? 2 : 1;
+  const missing = Math.max(1, (result.nodig || 9) - correct);
+
+  el.card.classList.add('verborgen');
+  Oki.set(el.roundOki, passed ? 'juich' : 'blij');
+  el.roundTitle.textContent = passed
+    ? (result.finale ? 'De ster gaat branden! 🌟' : 'De lampjes gaan branden! 🎄')
+    : 'Bijna! 💪';
+  el.roundTip.textContent = passed
+    ? (result.finale ? 'Je hebt de hele kerstchallenge gedaan. Kijk snel naar de boom!'
+                     : 'Ga naar de kerstboom en kijk hoe je lampjes aangaan ✨')
+    : `Je hebt er 9 juist nodig. Nog ${missing} ${missing === 1 ? 'som' : 'sommen'} meer en de lampjes gaan aan!`;
+  el.roundStars.innerHTML     = '<span class="vol">★</span>'.repeat(stars) + '★'.repeat(3 - stars);
+  el.roundCorrect.textContent = correct;
+  el.roundTotal.textContent   = ROUND_LENGTH;
+
+  const toTree = document.getElementById('ronde-boom');
+  if (toTree) toTree.href = passed ? `kerst.php?licht=${XMAS_DAY}` : 'kerst.php';
+  el.roundAgain.textContent = passed ? '🔁 Nog eens oefenen' : '🔁 Opnieuw proberen';
+  el.roundDone.classList.remove('verborgen');
+  (passed && toTree ? toTree : el.roundAgain).focus({ preventScroll: true });
+
+  Sound.play(passed ? (result.finale ? 'hohoho' : 'jingle') : 'round');
+  confetti(passed ? 36 : 12);
+}
+
 /* ── Load exercise ─────────────────────────────────────── */
+function exerciseUrl() {
+  let url = `api/exercise.php?cat=${encodeURIComponent(CATEGORIE)}`;
+  if (XMAS_DAY) url += `&dag=${XMAS_DAY}` + (state.round.length === 0 ? '&nieuw=1' : '');
+  return url;
+}
+
 async function loadNextExercise() {
   showLoading(true);
 
   try {
-    const res  = await fetch(`api/exercise.php?cat=${encodeURIComponent(CATEGORIE)}`);
+    const res  = await fetch(exerciseUrl());
     const data = await res.json();
     if (data.fout) { showLoading(true, data.fout); return; }
     showExercise(data);
@@ -695,6 +738,7 @@ async function submit() {
     if (data.fout) throw new Error(data.fout);
 
     state.round.push(!!data.correct);
+    if (data.kerst) state.xmas = data.kerst;
     renderRoundBar();
     if (data.correct) {
       el.scoreCorrect.textContent = state.round.filter(Boolean).length;

@@ -49,7 +49,38 @@ try {
         $correct    = ($normalized === $expected);
     }
 
-    saveProgress(currentUser(), $cat, $correct);
+    $xmas = null;
+    if ($cat === 'xmas') {
+        require_once __DIR__ . '/../includes/christmas.php';
+        $round = $_SESSION['xmas_round'] ?? null;
+        if (!empty($_SESSION['exercise_answered']) || !$round) {
+            echo json_encode(['fout' => 'Deze oefening is al beantwoord']);
+            exit;
+        }
+        $_SESSION['exercise_answered'] = true;
+        saveProgress(currentUser(), $exercise['xmas_cat'] ?? 'xmas', $correct);
+
+        $round['asked']++;
+        if ($correct) $round['correct']++;
+        $_SESSION['xmas_round'] = $round;
+
+        if ($round['asked'] >= XMAS_ROUND) {
+            $before  = readXmas(currentUser(), XMAS_YEAR);
+            $wasLit  = ($before[$round['day']] ?? 0) >= XMAS_PASS;
+            $passed  = $round['correct'] >= XMAS_PASS;
+            saveXmasScore(currentUser(), XMAS_YEAR, $round['day'], $round['correct']);
+            $xmas = [
+                'dag'       => $round['day'],
+                'juist'     => $round['correct'],
+                'nodig'     => XMAS_PASS,
+                'gelukt'    => $passed,
+                'nieuw_aan' => $passed && !$wasLit,
+                'finale'    => $round['day'] === xmasDayCount(),
+            ];
+        }
+    } else {
+        saveProgress(currentUser(), $cat, $correct);
+    }
 
     if ($correct) {
         $messages = ['Super! 🎉', 'Geweldig! ⭐', 'Bravo! 🌟', 'Heel goed! 👏', 'Fantastisch! 🏆', 'Top! 🎯'];
@@ -63,6 +94,7 @@ try {
     }
 
     echo json_encode([
+        'kerst'            => $xmas,
         'correct'          => $correct,
         'bericht'          => $message,
         'correct_antwoord' => is_array($exercise['antwoord'])
