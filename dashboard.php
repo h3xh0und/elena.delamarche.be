@@ -52,7 +52,7 @@ foreach ($CATEGORIES as $category) {
 
 $greetings = [
     'Waar gaan we vandaag mee oefenen?',
-    'Klaar voor een rekenavontuur?',
+    'Klaar om te oefenen?',
     'Kies een wereld en we beginnen!',
     'Wat wil je vandaag leren?',
 ];
@@ -64,7 +64,7 @@ $greeting = $greetings[array_rand($greetings)];
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF4E6">
-<title>Rekenavontuur</title>
+<title>Oefenpagina</title>
 <link rel="stylesheet" href="<?= asset('assets/css/fonts.css') ?>">
 <link rel="stylesheet" href="<?= asset('assets/css/style.css') ?>">
 <?php if (xmasShowOnDashboard()): ?><link rel="stylesheet" href="<?= asset('assets/css/kerst.css') ?>"><?php endif; ?>
@@ -73,7 +73,7 @@ $greeting = $greetings[array_rand($greetings)];
 
 <header class="site-header">
     <div class="header-inhoud">
-        <div class="header-logo"><div class="mini-oki" data-oki="blij"></div><?= rainbow('Rekenavontuur') ?></div>
+        <div class="header-logo"><div class="mini-oki" data-oki="blij"></div><?= logo() ?></div>
         <div class="header-knoppen">
             <a href="settings.php" class="icoon-knop" aria-label="Instellingen">⚙️</a>
             <a href="logout.php" class="btn btn-klein btn-grijs">Stoppen 👋</a>
@@ -83,10 +83,12 @@ $greeting = $greetings[array_rand($greetings)];
 
 <main class="dashboard">
 
+<aside class="dash-zij">
 <section class="dash-hero">
     <div class="dash-oki" data-oki="blij"></div>
-    <div class="ballon">
-        Hoi <strong><?= htmlspecialchars($user) ?></strong>! <?= htmlspecialchars($greeting) ?>
+    <div class="dash-groet">
+        <h1 class="dash-naam">Hoi <span><?= htmlspecialchars($user) ?></span>!</h1>
+        <p class="dash-vraag"><?= htmlspecialchars($greeting) ?></p>
         <div class="teller-rij">
             <span class="teller" aria-label="<?= $totalStars ?> sommen juist">⭐ <?= $totalStars ?> juist</span>
             <?php if ($speedtestHighscore > 0): ?>
@@ -129,6 +131,9 @@ $greeting = $greetings[array_rand($greetings)];
     <?php endif; ?>
 </section>
 
+</aside>
+
+<div class="dash-werelden">
 <?php if ($newExercises): ?>
 <section class="wereld wereld-nieuw" aria-labelledby="wereld-nieuw">
     <div class="wereld-kop">
@@ -166,6 +171,7 @@ $greeting = $greetings[array_rand($greetings)];
     </div>
 </section>
 <?php endforeach; ?>
+</div>
 
 </main>
 
