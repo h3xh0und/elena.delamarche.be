@@ -33,6 +33,7 @@ function generateArithmeticExercise(string $type, int $maxNumber = 20, string $c
         'ordinal'       => rOrdinal($mx),
         'stories'       => rStories($mx),
         'story_check'   => rStoryCheck($mx),
+        'story_op'      => rStoryOperation($mx),
         'ten_table'     => rTenTable(),
         default         => rAddition($mx),
     };
@@ -915,13 +916,20 @@ function clockSVG(int $hour, int $minutes = 0): string {
 
 /* ── Vraagstukjes tot 100 (toets blok 3: antwoordzin en controle) ──────────── */
 
-/* Two numbers for a story, like on the school tests (65 − 45, 68 − 21, 10 en 25), without a bridge
-   over the ten. Plus: x + y = r, minus: x − y = r. Both numbers are at least 10 and the answer at
-   least 5, so the sentences never need a singular noun and the numbers stay realistic. */
-function _storyPair(int $max, bool $plus): array {
+/* The numbers of a story: [x, y, r] with r = x op y.
+   + and −: like on the school tests (65 − 45, 68 − 21, 10 en 25), without a bridge over the ten,
+   both numbers at least 10 and the answer at least 5. × and :: the tables of 2 and 10 (the tables of
+   this school period), groups and answers at least 2. So a sentence never needs a singular noun. */
+function _storyPair(int $max, string $op): array {
     $max = max(30, $max);
+    if ($op === '×' || $op === ':') {
+        $tables = [2, 10, 10];
+        $t = $tables[array_rand($tables)];
+        $n = rand(2, 10);
+        return $op === '×' ? [$n, $t, $n * $t] : [$n * $t, $t, $n];
+    }
     for ($try = 0; $try < 500; $try++) {
-        if ($plus) {
+        if ($op === '+') {
             $x = rand(10, $max - 10);
             $y = rand(10, $max - $x);
             if (($x % 10) + ($y % 10) > 9) continue;
@@ -932,46 +940,56 @@ function _storyPair(int $max, bool $plus): array {
         if (($x % 10) < ($y % 10)) continue;
         return [$x, $y, $x - $y];
     }
-    return $plus ? [20, 10, 30] : [30, 10, 20];
+    return $op === '+' ? [20, 10, 30] : [30, 10, 20];
 }
 
-/* Story templates per kind. {x} and {y} are the numbers of _storyPair(); the answer is always r.
-   'plus' says whether r = x + y (true) or r = x − y (false). */
+/* Story templates per kind. {x} and {y} are the numbers of _storyPair(); the answer is always r. */
 function _storyKinds(): array {
     return [
-        'samen' => ['plus' => true, 'teksten' => [
+        'samen' => ['op' => '+', 'teksten' => [
             ['Lotte heeft {x} kerstkaartjes. Ze krijgt er nog {y} bij. Hoeveel kerstkaartjes heeft Lotte nu?', 'Lotte heeft nu ? kerstkaartjes.'],
             ['In de kerstboom hangen {x} ballen. Papa hangt er nog {y} bij. Hoeveel ballen hangen er nu in de boom?', 'Er hangen nu ? ballen in de boom.'],
             ['Noah bakt {x} koekjes. Oma bakt er {y}. Hoeveel koekjes zijn dat samen?', 'Dat zijn samen ? koekjes.'],
             ['Op de schaatsbaan staan {x} kinderen. Er komen nog {y} kinderen bij. Hoeveel kinderen staan er nu op de schaatsbaan?', 'Er staan nu ? kinderen op de schaatsbaan.'],
         ]],
-        'weg' => ['plus' => false, 'teksten' => [
+        'weg' => ['op' => '−', 'teksten' => [
             ['Onder de kerstboom liggen {x} cadeautjes. De kinderen pakken er {y} uit. Hoeveel cadeautjes liggen er nog onder de boom?', 'Er liggen nog ? cadeautjes onder de boom.'],
             ['In de bus zitten {x} mensen. Bij de kerstmarkt stappen er {y} uit. Hoeveel mensen zitten er nog in de bus?', 'Er zitten nog ? mensen in de bus.'],
             ['Mila heeft {x} snoepjes. Ze geeft er {y} aan haar vriendjes. Hoeveel snoepjes heeft Mila nog?', 'Mila heeft nog ? snoepjes.'],
             ['Er liggen {x} ballen in een sportbak. {y} ballen zijn voetballen. Hoeveel ballen zijn geen voetballen?', 'Er zijn ? ballen geen voetballen.'],
+            ['In een magazijn staan {x} dozen. Er worden {y} dozen opgehaald. Hoeveel dozen staan er nog?', 'Er staan nog ? dozen.'],
         ]],
-        'meer' => ['plus' => false, 'teksten' => [
+        'meer' => ['op' => '−', 'teksten' => [
             ['Emma heeft {y} kleurpotloden. Lars heeft {x} kleurpotloden. Hoeveel kleurpotloden heeft Lars meer dan Emma?', 'Lars heeft ? kleurpotloden meer dan Emma.'],
             ['Op de rode slee liggen {x} pakjes. Op de blauwe slee liggen {y} pakjes. Hoeveel pakjes liggen er meer op de rode slee?', 'Er liggen ? pakjes meer op de rode slee.'],
             ['Fien heeft {x} stickers. Nora heeft {y} stickers. Hoeveel stickers heeft Nora minder dan Fien?', 'Nora heeft ? stickers minder dan Fien.'],
         ]],
-        'vergelijk_min' => ['plus' => false, 'teksten' => [
+        'vergelijk_min' => ['op' => '−', 'teksten' => [
             ['Noah heeft {x} knikkers. Dat zijn er {y} meer dan Finn. Hoeveel knikkers heeft Finn?', 'Finn heeft ? knikkers.'],
             ['In de kerstboom van oma branden {x} lampjes. Dat zijn er {y} meer dan in onze kerstboom. Hoeveel lampjes branden er in onze kerstboom?', 'In onze kerstboom branden ? lampjes.'],
         ]],
-        'vergelijk_plus' => ['plus' => true, 'teksten' => [
+        'vergelijk_plus' => ['op' => '+', 'teksten' => [
             ['Lucas heeft {x} kaartjes. Mila heeft er {y} meer dan Lucas. Hoeveel kaartjes heeft Mila?', 'Mila heeft ? kaartjes.'],
             ['De sneeuwman van Jules is {x} cm groot. De sneeuwman van Nora is {y} cm groter. Hoe groot is de sneeuwman van Nora?', 'De sneeuwman van Nora is ? cm groot.'],
         ]],
-        'eerst_erbij' => ['plus' => false, 'teksten' => [
+        'eerst_erbij' => ['op' => '−', 'teksten' => [
             ['Op de speelplaats staan nu {x} kinderen. Eerst stonden er {y} kinderen. Hoeveel kinderen zijn erbij gekomen?', 'Er zijn ? kinderen bijgekomen.'],
             ['In de spaarpot zit nu {x} euro. Eerst zat er {y} euro in. Hoeveel euro is erbij gekomen?', 'Er is ? euro bijgekomen.'],
         ]],
-        'eerst_weg' => ['plus' => true, 'teksten' => [
+        'eerst_weg' => ['op' => '+', 'teksten' => [
             ['De bakker heeft nog {x} broodjes. Vanmorgen heeft hij er al {y} verkocht. Hoeveel broodjes had de bakker eerst?', 'De bakker had eerst ? broodjes.'],
             ['In het magazijn staan nog {x} dozen. Er zijn al {y} dozen opgehaald. Hoeveel dozen stonden er eerst?', 'Er stonden eerst ? dozen.'],
             ['Papa heeft nog {x} kerstkaarten. Hij heeft er al {y} verstuurd. Hoeveel kerstkaarten had papa eerst?', 'Papa had eerst ? kerstkaarten.'],
+        ]],
+        'maal' => ['op' => '×', 'teksten' => [
+            ['In de serre staan {x} rekken. Op elk rek staan {y} planten. Hoeveel planten staan er samen in de serre?', 'Er staan samen ? planten in de serre.'],
+            ['Er staan {x} doosjes in de kast. In elk doosje zitten {y} koekjes. Hoeveel koekjes zijn dat samen?', 'Dat zijn samen ? koekjes.'],
+            ['Oma koopt {x} zakjes. In elk zakje zitten {y} snoepjes. Hoeveel snoepjes zijn dat samen?', 'Dat zijn samen ? snoepjes.'],
+        ]],
+        'delen' => ['op' => ':', 'teksten' => [
+            ['De juf verdeelt {x} stickers eerlijk over {y} kinderen. Hoeveel stickers krijgt elk kind?', 'Elk kind krijgt ? stickers.'],
+            ['Je hebt {x} eieren. In elke doos gaan {y} eieren. Hoeveel dozen heb je nodig?', 'Ik heb ? dozen nodig.'],
+            ['Papa verdeelt {x} koekjes eerlijk over {y} borden. Hoeveel koekjes liggen er op elk bord?', 'Op elk bord liggen ? koekjes.'],
         ]],
     ];
 }
@@ -986,15 +1004,16 @@ function _storyKindsFor(string $soort): array {
     };
 }
 
-/* One story: [text, answer sentence, x, y, r, plus] */
-function _story(int $max, string $soort): array {
+/* One story: [text, answer sentence, x, y, r, op]. $op: only kinds with this operation. */
+function _story(int $max, string $soort, string $op = ''): array {
     $kinds = _storyKinds();
     $pick  = _storyKindsFor($soort);
+    if ($op !== '') $pick = array_values(array_filter($pick, fn($k) => $kinds[$k]['op'] === $op)) ?: $pick;
     $kind  = $kinds[$pick[array_rand($pick)]];
     [$text, $sentence] = $kind['teksten'][array_rand($kind['teksten'])];
-    [$x, $y, $r] = _storyPair($max, $kind['plus']);
+    [$x, $y, $r] = _storyPair($max, $kind['op']);
     $fill = fn(string $s) => str_replace(['{x}', '{y}'], [(string)$x, (string)$y], $s);
-    return [$fill($text), $sentence, $x, $y, $r, $kind['plus']];
+    return [$fill($text), $sentence, $x, $y, $r, $kind['op']];
 }
 
 /* Vraagstukje tot 100: lees, reken en vul de antwoordzin aan */
@@ -1009,16 +1028,43 @@ function rStories(int $max = 100, string $soort = ''): array {
     ];
 }
 
-/* Controle: welke som past bij het vraagstukje? Valstrikken: de omgekeerde bewerking
-   (het woord "meer" of "verkocht" lokt de verkeerde) en de goede bewerking met een rekenfout. */
+/* Controle: welke som past bij het vraagstukje? Like the school test, three choices:
+   - the right sum;
+   - the opposite operation ("meer" or "verkocht" tempts to the wrong one);
+   - the "check trap": a true sum whose result is a number from the story (bakker: 10 + 8 = 18,
+     Noah: 30 − 5 = 25). It looks right but does not answer the question. */
 function rStoryCheck(int $max = 100, string $soort = ''): array {
-    [$text, , $x, $y, $r, $plus] = _story($max, $soort);
-    $correct = $plus ? "$x + $y = $r" : "$x − $y = $r";
-    $wrongOp = $plus ? ($x >= $y ? "$x − $y = " . ($x - $y) : "$y − $x = " . ($y - $x))
-                     : "$x + $y = " . ($x + $y);
-    $off     = $r >= 12 ? $r - 10 : $r + 10;
-    $wrongR  = $plus ? "$x + $y = $off" : "$x − $y = $off";
-    $options = array_values(array_unique([$correct, $wrongOp, $wrongR]));
+    [$text, , $x, $y, $r, $op] = _story($max, $soort);
+    switch ($op) {
+        case '+':
+            $correct = "$x + $y = $r";
+            $wrongOp = $x >= $y ? "$x − $y = " . ($x - $y) : "$y − $x = " . ($y - $x);
+            $trap    = $x >= $y ? "$y + " . ($x - $y) . " = $x" : "$x + " . ($y - $x) . " = $y";
+            break;
+        case '−':
+            $correct = "$x − $y = $r";
+            $wrongOp = "$x + $y = " . ($x + $y);
+            $trap    = ($x + $y) . " − $y = $x";
+            break;
+        case '×':
+            $correct = "$x × $y = $r";
+            $wrongOp = "$x + $y = " . ($x + $y);
+            $trap    = "$r : $y = $x";
+            break;
+        default:
+            $correct = "$x : $y = $r";
+            $wrongOp = "$x − $y = " . ($x - $y);
+            $trap    = "$r × $y = $x";
+    }
+    // Numbers stay within 100 (the level of the class): replace such a choice by the right sum
+    // with a calculation error of 10
+    $over = fn(string $sum) => max(array_map('intval', preg_split('/\D+/', $sum, -1, PREG_SPLIT_NO_EMPTY))) > 100;
+    [$lhs] = explode(' = ', $correct);
+    $errors = [];
+    foreach ([$r - 10, $r + 10, $r - 1, $r + 1] as $v) if ($v >= 0 && $v <= 100 && $v !== $r) $errors[] = "$lhs = $v";
+    $options = [$correct];
+    foreach ([$wrongOp, $trap] as $o) $options[] = $over($o) ? array_shift($errors) : $o;
+    $options = array_values(array_unique($options));
     shuffle($options);
     return [
         'type'     => 'keuze',
@@ -1026,6 +1072,20 @@ function rStoryCheck(int $max = 100, string $soort = ''): array {
         'vraag'    => $text,
         'opties'   => $options,
         'antwoord' => $correct,
+    ];
+}
+
+/* Stap 1 van het stappenplan: welke bewerking moet je doen? (+, −, × of :)
+   A common mistake: "7 rekken met 10 planten" done as 7 + 10. */
+function rStoryOperation(int $max = 100): array {
+    $ops = ['+', '−', '×', ':'];   // every operation equally often
+    [$text, , , , , $op] = _story($max, '', $ops[array_rand($ops)]);
+    return [
+        'type'     => 'keuze',
+        'label'    => 'Welke bewerking moet je doen?',
+        'vraag'    => $text,
+        'opties'   => ['+', '−', '×', ':'],
+        'antwoord' => $op,
     ];
 }
 

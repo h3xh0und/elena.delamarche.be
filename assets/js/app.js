@@ -252,7 +252,7 @@ function setupChoice(data) {
   (data.opties || []).forEach(opt => {
     const btn = document.createElement('button');
     btn.type        = 'button';
-    btn.className   = 'keuze-knop';
+    btn.className   = 'keuze-knop' + (String(opt).length === 1 && /[+−×:<>=]/.test(opt) ? ' teken' : '');
     btn.textContent = opt;
     btn.addEventListener('click', () => {
       if (state.locked) return;

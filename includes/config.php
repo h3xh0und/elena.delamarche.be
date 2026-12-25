@@ -23,6 +23,7 @@ $CATEGORIES = [
         'emoji'     => '🔢',
         'exercises' => [
             // 'since': de nieuwste reeks staat bovenaan het dashboard onder "Nieuw" (zie newExercises()).
+            'story_op'      => ['name' => 'Welke bewerking?',   'emoji' => '🧭', 'since' => '2026-12-26'],
             'stories'       => ['name' => 'Vraagstukjes tot 100', 'emoji' => '📖', 'since' => '2026-12-25'],
             'story_check'   => ['name' => 'Welke som is juist?', 'emoji' => '🔍', 'since' => '2026-12-25'],
             'ten_table'     => ['name' => 'Tafel van 10',       'emoji' => '🔟', 'since' => '2026-12-25'],
@@ -105,8 +106,8 @@ $WORLDS = [
                    'exercises' => ['count_on', 'jumps', 'number_line', 'ordinal', 'number_snake']],
     'klok'     => ['name' => 'Klok en geld',  'emoji' => '🕐', 'color' => 'geel',
                    'exercises' => ['clock', 'digital_clock', 'money']],
-    'woorden'  => ['name' => 'Woordsommen',   'emoji' => '💬', 'color' => 'groen',
-                   'exercises' => ['stories', 'story_check', 'word_problems']],
+    'woorden'  => ['name' => 'Vraagstukken',  'emoji' => '📖', 'color' => 'groen',
+                   'exercises' => ['story_op', 'story_check', 'stories', 'word_problems']],
     'logisch'  => ['name' => 'Logisch denken','emoji' => '🧠', 'color' => 'paars',
                    'exercises' => ['more_less', 'pictogram']],
 ];
