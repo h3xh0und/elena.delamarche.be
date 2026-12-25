@@ -14,7 +14,7 @@ function asset(string $path): string {
 }
 
 /* Oefeningen waarbij het kind een kladblad met tientalstaven en eenheidsblokjes kan openen */
-const BLOCKS_EXERCISES = ['no_bridge', 'addition', 'subtraction', 'mixed', 'three_numbers', 'missing'];
+const BLOCKS_EXERCISES = ['stories', 'no_bridge', 'addition', 'subtraction', 'mixed', 'three_numbers', 'missing'];
 
 $CATEGORIES = [
     'arithmetic' => [
@@ -23,6 +23,9 @@ $CATEGORIES = [
         'emoji'     => '🔢',
         'exercises' => [
             // 'since': de nieuwste reeks staat bovenaan het dashboard onder "Nieuw" (zie newExercises()).
+            'stories'       => ['name' => 'Vraagstukjes tot 100', 'emoji' => '📖', 'since' => '2026-12-25'],
+            'story_check'   => ['name' => 'Welke som is juist?', 'emoji' => '🔍', 'since' => '2026-12-25'],
+            'ten_table'     => ['name' => 'Tafel van 10',       'emoji' => '🔟', 'since' => '2026-12-25'],
             'no_bridge'     => ['name' => 'Tot 100 zonder brug', 'emoji' => '🟩', 'since' => '2026-11-25'],
             'true_false'    => ['name' => 'Waar of niet waar?', 'emoji' => '👍', 'since' => '2026-11-15'],
             'sign_choice'   => ['name' => '× of : ?',           'emoji' => '🤔', 'since' => '2026-11-15'],
@@ -95,7 +98,7 @@ $WORLDS = [
                    'exercises' => ['no_bridge', 'addition', 'subtraction', 'mixed', 'three_numbers', 'missing',
                                    'commutative', 'true_false']],
     'maal'     => ['name' => 'Maal en delen', 'emoji' => '✖️', 'color' => 'roze',
-                   'exercises' => ['times_tables', 'division', 'repeated', 'sign_choice', 'table_stories', 'half']],
+                   'exercises' => ['ten_table', 'times_tables', 'division', 'repeated', 'sign_choice', 'table_stories', 'half']],
     'getallen' => ['name' => 'Getallen',      'emoji' => '🔢', 'color' => 'turkoois',
                    'exercises' => ['place_value', 'number_facts', 'splitting', 'compare', 'ordering', 'neighbours']],
     'tellen'   => ['name' => 'Tellen en springen', 'emoji' => '🦘', 'color' => 'hemel',
@@ -103,7 +106,7 @@ $WORLDS = [
     'klok'     => ['name' => 'Klok en geld',  'emoji' => '🕐', 'color' => 'geel',
                    'exercises' => ['clock', 'digital_clock', 'money']],
     'woorden'  => ['name' => 'Woordsommen',   'emoji' => '💬', 'color' => 'groen',
-                   'exercises' => ['word_problems']],
+                   'exercises' => ['stories', 'story_check', 'word_problems']],
     'logisch'  => ['name' => 'Logisch denken','emoji' => '🧠', 'color' => 'paars',
                    'exercises' => ['more_less', 'pictogram']],
 ];

@@ -19,7 +19,7 @@ const XMAS_SHOW_UNTIL = '2027-01-10';   // tot dan staat de challenge op het das
 function _xmasPool(array ...$items): array { return $items; }
 
 /* De 16 dagen. 'pool' is een lijst van [oefening, opties]; per vraag wordt er willekeurig één gekozen.
-   Opties: 'max' (tot welk getal), 'op' ('+' of '-' bij zonder brug). */
+   Opties: 'max' (tot welk getal), 'op' ('+' of '-' bij zonder brug), 'soort' (soort vraagstukjes, zie _storyKindsFor()). */
 function xmasDays(): array {
     static $days = null;
     if ($days !== null) return $days;
@@ -31,15 +31,15 @@ function xmasDays(): array {
         ['titel' => 'Min tot 100 zonder brug',    'emoji' => '➖', 'pool' => _xmasPool(['no_bridge', ['max' => 100, 'op' => '-']])],
         ['titel' => 'Maaltafels',                 'emoji' => '✖️', 'pool' => _xmasPool(['times_tables', []])],
         ['titel' => 'Kerstinkopen met geld',      'emoji' => '💶', 'pool' => _xmasPool(['money', []])],
-        ['titel' => 'Drie getallen',              'emoji' => '🎁', 'pool' => _xmasPool(['three_numbers', ['max' => 20]])],
-        ['titel' => 'Delen',                      'emoji' => '➗', 'pool' => _xmasPool(['division', []])],
-        ['titel' => 'Digitale klok',              'emoji' => '📟', 'pool' => _xmasPool(['digital_clock', []])],
-        ['titel' => 'Ontbrekend getal',           'emoji' => '❓', 'pool' => _xmasPool(['missing', ['max' => 20]])],
+        ['titel' => 'Tafel van 10',               'emoji' => '🔟', 'pool' => _xmasPool(['ten_table', []])],
+        ['titel' => 'Vraagstukjes: erbij en weg', 'emoji' => '🎁', 'pool' => _xmasPool(['stories', ['max' => 100, 'soort' => 'samen_weg']])],
+        ['titel' => 'Hoeveel meer?',              'emoji' => '⚖️', 'pool' => _xmasPool(['stories', ['max' => 100, 'soort' => 'meer']])],
+        ['titel' => 'Eerst en nu',                'emoji' => '⏳', 'pool' => _xmasPool(['stories', ['max' => 100, 'soort' => 'eerst']])],
+        ['titel' => 'Welke som is juist?',        'emoji' => '🔍', 'pool' => _xmasPool(['story_check', ['max' => 100]])],
         ['titel' => 'Plus en min tot 100',        'emoji' => '🦌', 'pool' => _xmasPool(['no_bridge', ['max' => 100]])],
-        ['titel' => 'Maal en delen door elkaar',  'emoji' => '⭐', 'pool' => _xmasPool(['times_tables', []], ['division', []])],
-        ['titel' => 'Woordsommen',                'emoji' => '💬', 'pool' => _xmasPool(['word_problems', ['max' => 20]])],
+        ['titel' => 'Vraagstukjes met × en :',    'emoji' => '🧺', 'pool' => _xmasPool(['table_stories', []], ['ten_table', []])],
         ['titel' => 'Klokken door elkaar',        'emoji' => '🎆', 'pool' => _xmasPool(['clock', []], ['digital_clock', []])],
-        ['titel' => 'Grote mix',                  'emoji' => '🍪', 'pool' => _xmasPool(['no_bridge', ['max' => 100]], ['times_tables', []], ['division', []], ['mixed', ['max' => 20]])],
+        ['titel' => 'Grote mix',                  'emoji' => '🍪', 'pool' => _xmasPool(['stories', ['max' => 100]], ['story_check', ['max' => 100]], ['no_bridge', ['max' => 100]], ['ten_table', []], ['times_tables', []], ['division', []])],
         ['titel' => 'Alles door elkaar',          'emoji' => '🌟', 'pool' => []],   // gevuld hieronder
     ];
 
@@ -109,6 +109,10 @@ function generateXmasExercise(int $nr, string $user): array {
         $exercise = rNoBridge($max, $opts['op'] ?? '');
     } elseif ($key === 'word_problems') {
         $exercise = rWordProblems($max);
+    } elseif ($key === 'stories') {
+        $exercise = rStories($max, $opts['soort'] ?? '');
+    } elseif ($key === 'story_check') {
+        $exercise = rStoryCheck($max, $opts['soort'] ?? '');
     } else {
         $exercise = generateArithmeticExercise($key, $max, $clockLevel, readJumpStep($user), $tablesMax);
     }
@@ -119,6 +123,7 @@ function generateXmasExercise(int $nr, string $user): array {
     if (in_array($key, BLOCKS_EXERCISES, true)) {
         $exercise['blokjes'] = true;
     }
-    $exercise['label'] = '🎄 Dag ' . $nr . ' · ' . $day['emoji'] . ' ' . $day['titel'];
+    // No label override: some exercises put part of the question in 'label'. Without one,
+    // the page shows "🎄 Dag N: titel" (data-naam in exercise.php).
     return [$exercise, $key];
 }

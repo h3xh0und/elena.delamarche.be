@@ -31,6 +31,9 @@ function generateArithmeticExercise(string $type, int $maxNumber = 20, string $c
         'place_value'   => rPlaceValue($mx),
         'number_line'   => rNumberLine($mx),
         'ordinal'       => rOrdinal($mx),
+        'stories'       => rStories($mx),
+        'story_check'   => rStoryCheck($mx),
+        'ten_table'     => rTenTable(),
         default         => rAddition($mx),
     };
 }
@@ -385,6 +388,8 @@ function rSpeedTest(int $max = 20, int $tablesMax = 5, int $step = 0): array {
 
 function rMoney(): array {
     if (rand(0, 1)) {
+        $things  = ['Een kerstbal', 'Een slinger', 'Een pakje kaarsen', 'Een chocolademan', 'Een kerstmuts', 'Een doos koekjes'];
+        $thing   = $things[array_rand($things)];
         $payPool = [5, 10, 20];
         $pay     = $payPool[array_rand($payPool)];
         $cost    = rand(1, $pay - 1);
@@ -399,8 +404,7 @@ function rMoney(): array {
         shuffle($options);
         return [
             'type'     => 'keuze',
-            'label'    => "Je betaalt met €$pay.",
-            'vraag'    => "Iets kost €$cost. Hoeveel wisselgeld?",
+            'vraag'    => "$thing kost €$cost. Je betaalt met €$pay. Hoeveel krijg je terug?",
             'opties'   => $options,
             'antwoord' => $correct,
         ];
@@ -907,4 +911,173 @@ function clockSVG(int $hour, int $minutes = 0): string {
     $out .= '<circle cx="60" cy="60" r="4" fill="#334155"/>';
     $out .= '</svg>';
     return $out;
+}
+
+/* ── Vraagstukjes tot 100 (toets blok 3: antwoordzin en controle) ──────────── */
+
+/* Two numbers for a story, like on the school tests (65 − 45, 68 − 21, 10 en 25), without a bridge
+   over the ten. Plus: x + y = r, minus: x − y = r. Both numbers are at least 10 and the answer at
+   least 5, so the sentences never need a singular noun and the numbers stay realistic. */
+function _storyPair(int $max, bool $plus): array {
+    $max = max(30, $max);
+    for ($try = 0; $try < 500; $try++) {
+        if ($plus) {
+            $x = rand(10, $max - 10);
+            $y = rand(10, $max - $x);
+            if (($x % 10) + ($y % 10) > 9) continue;
+            return [$x, $y, $x + $y];
+        }
+        $x = rand(20, $max);
+        $y = rand(10, $x - 5);
+        if (($x % 10) < ($y % 10)) continue;
+        return [$x, $y, $x - $y];
+    }
+    return $plus ? [20, 10, 30] : [30, 10, 20];
+}
+
+/* Story templates per kind. {x} and {y} are the numbers of _storyPair(); the answer is always r.
+   'plus' says whether r = x + y (true) or r = x − y (false). */
+function _storyKinds(): array {
+    return [
+        'samen' => ['plus' => true, 'teksten' => [
+            ['Lotte heeft {x} kerstkaartjes. Ze krijgt er nog {y} bij. Hoeveel kerstkaartjes heeft Lotte nu?', 'Lotte heeft nu ? kerstkaartjes.'],
+            ['In de kerstboom hangen {x} ballen. Papa hangt er nog {y} bij. Hoeveel ballen hangen er nu in de boom?', 'Er hangen nu ? ballen in de boom.'],
+            ['Noah bakt {x} koekjes. Oma bakt er {y}. Hoeveel koekjes zijn dat samen?', 'Dat zijn samen ? koekjes.'],
+            ['Op de schaatsbaan staan {x} kinderen. Er komen nog {y} kinderen bij. Hoeveel kinderen staan er nu op de schaatsbaan?', 'Er staan nu ? kinderen op de schaatsbaan.'],
+        ]],
+        'weg' => ['plus' => false, 'teksten' => [
+            ['Onder de kerstboom liggen {x} cadeautjes. De kinderen pakken er {y} uit. Hoeveel cadeautjes liggen er nog onder de boom?', 'Er liggen nog ? cadeautjes onder de boom.'],
+            ['In de bus zitten {x} mensen. Bij de kerstmarkt stappen er {y} uit. Hoeveel mensen zitten er nog in de bus?', 'Er zitten nog ? mensen in de bus.'],
+            ['Mila heeft {x} snoepjes. Ze geeft er {y} aan haar vriendjes. Hoeveel snoepjes heeft Mila nog?', 'Mila heeft nog ? snoepjes.'],
+            ['Er liggen {x} ballen in een sportbak. {y} ballen zijn voetballen. Hoeveel ballen zijn geen voetballen?', 'Er zijn ? ballen geen voetballen.'],
+        ]],
+        'meer' => ['plus' => false, 'teksten' => [
+            ['Emma heeft {y} kleurpotloden. Lars heeft {x} kleurpotloden. Hoeveel kleurpotloden heeft Lars meer dan Emma?', 'Lars heeft ? kleurpotloden meer dan Emma.'],
+            ['Op de rode slee liggen {x} pakjes. Op de blauwe slee liggen {y} pakjes. Hoeveel pakjes liggen er meer op de rode slee?', 'Er liggen ? pakjes meer op de rode slee.'],
+            ['Fien heeft {x} stickers. Nora heeft {y} stickers. Hoeveel stickers heeft Nora minder dan Fien?', 'Nora heeft ? stickers minder dan Fien.'],
+        ]],
+        'vergelijk_min' => ['plus' => false, 'teksten' => [
+            ['Noah heeft {x} knikkers. Dat zijn er {y} meer dan Finn. Hoeveel knikkers heeft Finn?', 'Finn heeft ? knikkers.'],
+            ['In de kerstboom van oma branden {x} lampjes. Dat zijn er {y} meer dan in onze kerstboom. Hoeveel lampjes branden er in onze kerstboom?', 'In onze kerstboom branden ? lampjes.'],
+        ]],
+        'vergelijk_plus' => ['plus' => true, 'teksten' => [
+            ['Lucas heeft {x} kaartjes. Mila heeft er {y} meer dan Lucas. Hoeveel kaartjes heeft Mila?', 'Mila heeft ? kaartjes.'],
+            ['De sneeuwman van Jules is {x} cm groot. De sneeuwman van Nora is {y} cm groter. Hoe groot is de sneeuwman van Nora?', 'De sneeuwman van Nora is ? cm groot.'],
+        ]],
+        'eerst_erbij' => ['plus' => false, 'teksten' => [
+            ['Op de speelplaats staan nu {x} kinderen. Eerst stonden er {y} kinderen. Hoeveel kinderen zijn erbij gekomen?', 'Er zijn ? kinderen bijgekomen.'],
+            ['In de spaarpot zit nu {x} euro. Eerst zat er {y} euro in. Hoeveel euro is erbij gekomen?', 'Er is ? euro bijgekomen.'],
+        ]],
+        'eerst_weg' => ['plus' => true, 'teksten' => [
+            ['De bakker heeft nog {x} broodjes. Vanmorgen heeft hij er al {y} verkocht. Hoeveel broodjes had de bakker eerst?', 'De bakker had eerst ? broodjes.'],
+            ['In het magazijn staan nog {x} dozen. Er zijn al {y} dozen opgehaald. Hoeveel dozen stonden er eerst?', 'Er stonden eerst ? dozen.'],
+            ['Papa heeft nog {x} kerstkaarten. Hij heeft er al {y} verstuurd. Hoeveel kerstkaarten had papa eerst?', 'Papa had eerst ? kerstkaarten.'],
+        ]],
+    ];
+}
+
+/* Groups of kinds, for the Christmas days: '' = all */
+function _storyKindsFor(string $soort): array {
+    return match ($soort) {
+        'samen_weg' => ['samen', 'weg'],
+        'meer'      => ['meer', 'vergelijk_min', 'vergelijk_plus'],
+        'eerst'     => ['eerst_erbij', 'eerst_weg'],
+        default     => array_keys(_storyKinds()),
+    };
+}
+
+/* One story: [text, answer sentence, x, y, r, plus] */
+function _story(int $max, string $soort): array {
+    $kinds = _storyKinds();
+    $pick  = _storyKindsFor($soort);
+    $kind  = $kinds[$pick[array_rand($pick)]];
+    [$text, $sentence] = $kind['teksten'][array_rand($kind['teksten'])];
+    [$x, $y, $r] = _storyPair($max, $kind['plus']);
+    $fill = fn(string $s) => str_replace(['{x}', '{y}'], [(string)$x, (string)$y], $s);
+    return [$fill($text), $sentence, $x, $y, $r, $kind['plus']];
+}
+
+/* Vraagstukje tot 100: lees, reken en vul de antwoordzin aan */
+function rStories(int $max = 100, string $soort = ''): array {
+    [$text, $sentence, , , $r] = _story($max, $soort);
+    return [
+        'type'        => 'verhaal',
+        'vraag'       => $text,
+        'antwoordzin' => $sentence,
+        'antwoord'    => (string)$r,
+        'invoer'      => 'getal',
+    ];
+}
+
+/* Controle: welke som past bij het vraagstukje? Valstrikken: de omgekeerde bewerking
+   (het woord "meer" of "verkocht" lokt de verkeerde) en de goede bewerking met een rekenfout. */
+function rStoryCheck(int $max = 100, string $soort = ''): array {
+    [$text, , $x, $y, $r, $plus] = _story($max, $soort);
+    $correct = $plus ? "$x + $y = $r" : "$x − $y = $r";
+    $wrongOp = $plus ? ($x >= $y ? "$x − $y = " . ($x - $y) : "$y − $x = " . ($y - $x))
+                     : "$x + $y = " . ($x + $y);
+    $off     = $r >= 12 ? $r - 10 : $r + 10;
+    $wrongR  = $plus ? "$x + $y = $off" : "$x − $y = $off";
+    $options = array_values(array_unique([$correct, $wrongOp, $wrongR]));
+    shuffle($options);
+    return [
+        'type'     => 'keuze',
+        'label'    => 'Welke som is juist?',
+        'vraag'    => $text,
+        'opties'   => $options,
+        'antwoord' => $correct,
+    ];
+}
+
+/* De maal- en deeltafel van 10, ook met 0 en 10, het verband tussen × en :, en vraagstukjes */
+function rTenTable(): array {
+    $themes = [
+        ['doosjes in de kast', 'In elk doosje zitten 10 koekjes.', 'koekjes', '🍪'],
+        ['zakjes',             'In elk zakje zitten 10 knikkers.', 'knikkers', '🔵'],
+        ['dozen',              'In elke doos zitten 10 eieren.', 'eieren', '🥚'],
+    ];
+    switch (rand(0, 5)) {
+        case 0:
+            $a = rand(0, 10);
+            return rand(0, 1)
+                ? ['type' => 'invul', 'vraag' => "$a × 10 = ?", 'antwoord' => (string)($a * 10), 'invoer' => 'getal']
+                : ['type' => 'invul', 'vraag' => "10 × $a = ?", 'antwoord' => (string)($a * 10), 'invoer' => 'getal'];
+        case 1:
+            $a = rand(0, 10);
+            return ['type' => 'invul', 'vraag' => ($a * 10) . ' : 10 = ?', 'antwoord' => (string)$a, 'invoer' => 'getal'];
+        case 2:
+            $a = rand(2, 10); $t = $a * 10;
+            return rand(0, 1)
+                ? ['type' => 'invul', 'vraag' => "$t : 10 = $a, dus $a × 10 = ?", 'antwoord' => (string)$t, 'invoer' => 'getal']
+                : ['type' => 'invul', 'vraag' => "$a × 10 = $t, dus $t : 10 = ?", 'antwoord' => (string)$a, 'invoer' => 'getal'];
+        case 3:
+            [$groups, $per, $item, $emoji] = $themes[array_rand($themes)];
+            $a = rand(2, 9);
+            return [
+                'type'        => 'verhaal',
+                'vraag'       => "Er staan $a $groups. $per Hoeveel $item zijn dat samen?",
+                'plaatje'     => $a <= 4 ? ['emoji' => $emoji, 'groepen' => $a, 'per' => 10] : [],
+                'antwoordzin' => "Dat zijn samen ? $item.",
+                'antwoord'    => (string)($a * 10),
+                'invoer'      => 'getal',
+            ];
+        case 4:
+            $a = rand(2, 9); $t = $a * 10;
+            return [
+                'type'        => 'verhaal',
+                'vraag'       => "De juf verdeelt $t stickers eerlijk over 10 kinderen. Hoeveel stickers krijgt elk kind?",
+                'antwoordzin' => "Elk kind krijgt ? stickers.",
+                'antwoord'    => (string)$a,
+                'invoer'      => 'getal',
+            ];
+        default:
+            $a = rand(2, 9); $t = $a * 10;
+            return [
+                'type'        => 'verhaal',
+                'vraag'       => "Je hebt $t eieren. In elke doos gaan 10 eieren. Hoeveel dozen heb je nodig?",
+                'antwoordzin' => "Ik heb ? dozen nodig.",
+                'antwoord'    => (string)$a,
+                'invoer'      => 'getal',
+            ];
+    }
 }

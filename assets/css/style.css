@@ -1658,3 +1658,8 @@ h1, h2, h3 { font-family: var(--font-titel); font-weight: 600; }
   .oefening-kaart { padding: .4rem 1rem !important; }
   .oefening-kaart:has(#ordenen-zone:not(.verborgen)) .oef-vraag-tekst { font-size: 1.35rem !important; }
 }
+
+/* "Welke som is juist?" in landscape: a whole story above the choices must leave room for Controleer */
+@media (max-height: 480px) {
+  .lang-vraag .keuze-vraag-display { font-size: 1.2rem; line-height: 1.3; }
+}
